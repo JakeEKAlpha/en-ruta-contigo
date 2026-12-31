@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>En ruta contigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eaf2fb;
+    --bg-2:#fde8e8;
+    --card:#ffffff;
+    --card-soft:#f4f8fd;
+    --ink:#102a4c;
+    --ink-soft:#405b7a;
+    --line:#c9d9ec;
+    --blue:#0756a8;
+    --blue-dark:#063f7d;
+    --blue-soft:#dcebfb;
+    --red:#c62828;
+    --red-soft:#fde8e8;
+    --navy:#0b2f5b;
+    --shadow:0 24px 60px rgba(11,47,91,.16), 0 4px 14px rgba(11,47,91,.08);
+    --radius:28px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07182e;
+      --bg-2:#2a141c;
+      --card:#0d2440;
+      --card-soft:#123058;
+      --ink:#f7fbff;
+      --ink-soft:#c3d5ea;
+      --line:#2b4d78;
+      --blue:#4da3ff;
+      --blue-dark:#a9d2ff;
+      --blue-soft:#123b6b;
+      --red:#ff7070;
+      --red-soft:#3d1c26;
+      --navy:#dcebfb;
+      --shadow:0 24px 60px rgba(0,0,0,.45), 0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(560px 380px at 88% -6%, var(--bg-2) 0%, transparent 62%),
+      radial-gradient(640px 460px at -12% 22%, var(--blue-soft) 0%, transparent 60%),
+      var(--bg);
+    min-height:100dvh;
+    padding:18px 12px calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  h1,h2,h3,.display{font-family:"Plus Jakarta Sans","Atkinson Hyperlegible",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--red);
+    outline-offset:2px;
+  }
+  /* El foco programático al encabezado (lector de pantalla) no dibuja caja */
+  h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus{outline:none}
+  p, h1, h2, legend, label{overflow-wrap:break-word}
+  .wrap{max-width:920px;margin:0 auto}
+
+  /* ---------- Avance discreto ---------- */
+  .route-bar{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:12px 18px 14px;
+    box-shadow:0 6px 20px rgba(11,47,91,.07);
+    margin-bottom:14px;
+  }
+  .route-bar[hidden]{display:none}
+  .route-top{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:500;
+    font-size:.88rem;color:var(--ink-soft);margin-bottom:8px;
+  }
+  .track{height:6px;border-radius:99px;background:var(--card-soft);border:1px solid var(--line);overflow:hidden}
+  .track > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),#2f7fd0);transition:width .45s ease}
+
+  /* ---------- Tarjeta principal ---------- */
+  .stage{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:30px 22px 26px;
+    overflow:hidden;
+    position:relative;
+  }
+  .stage::before{
+    content:"";position:absolute;inset:0 0 auto;height:7px;
+    background:linear-gradient(90deg,var(--blue) 0 72%,var(--red) 72% 100%);
+  }
+  .screen{animation:enter-fwd .28s ease-out both}
+  .screen.dir-back{animation-name:enter-back}
+  @keyframes enter-fwd{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+  @keyframes enter-back{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .screen{animation:none}
+    .track > i,.opt,.opt .tick,.btn,.chip{transition:none}
+    .opt.selected .check,.btn.ready{animation:none}
+    *{scroll-behavior:auto !important}
+  }
+  h1{font-weight:800;font-size:clamp(1.95rem,7.5vw,3.4rem);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance;text-align:left}
+  h1 .accent{color:var(--blue)}
+  h2{font-weight:700;font-size:clamp(1.45rem,5.4vw,2.15rem);line-height:1.2;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance;text-align:left}
+  .lede{font-size:1.08rem;line-height:1.55;color:var(--ink-soft);margin:0 0 8px;max-width:56ch}
+  .lede strong{color:var(--ink)}
+
+  /* Portada */
+  .cover{display:grid;gap:8px}
+  .cover-art{margin:4px 0 2px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+  .cover-art svg{width:100%;height:auto;display:block}
+  .privacy{
+    display:flex;gap:13px;align-items:flex-start;text-align:left;
+    background:var(--blue-soft);border:2px solid var(--blue);
+    border-radius:18px;padding:16px 18px;
+    line-height:1.5;font-size:1rem;margin-bottom:22px;
+  }
+  .privacy .lock-badge{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    background:var(--red);color:#fff;display:grid;place-items:center;margin-top:1px;
+  }
+  @media (prefers-color-scheme: dark){ .privacy .lock-badge{color:#2b0707} }
+  .privacy p{margin:0}
+  .privacy strong{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:1.18rem;color:var(--blue-dark);line-height:1.25}
+  .privacy .anon-note{color:var(--ink);font-size:.97rem;margin-top:4px}
+  .access{margin-bottom:18px}
+  .access input[type="text"]{background:var(--card)}
+  .field.access > label{font-weight:700}
+  .access .hint{margin-top:10px}
+
+  /* Botones */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:56px;padding:14px 28px;border-radius:99px;border:0;
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:1.05rem;
+    background:var(--blue);color:#fff;text-decoration:none;
+    box-shadow:0 10px 22px rgba(7,86,168,.28);
+    transition:transform .15s ease, background .2s ease, box-shadow .2s ease, opacity .2s ease;
+  }
+  @media (prefers-color-scheme: dark){ .btn{color:#04172e} }
+  .btn:hover{background:var(--blue-dark)}
+  @media (prefers-color-scheme: dark){ .btn:hover{background:var(--blue)} }
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{background:var(--card-soft);color:var(--ink-soft);box-shadow:none;cursor:not-allowed;opacity:.8}
+  .btn:disabled:hover{background:var(--card-soft)}
+  @media (prefers-color-scheme: dark){ .btn:disabled{color:var(--ink-soft)} .btn:disabled:hover{background:var(--card-soft)} }
+  .btn.ready{animation:btn-ready .3s ease-out}
+  @keyframes btn-ready{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+  .btn.big{width:100%;font-size:1.14rem;min-height:62px}
+  .btn.red{background:var(--red);color:#fff;box-shadow:0 10px 22px rgba(198,40,40,.28)}
+  @media (prefers-color-scheme: dark){ .btn.red{color:#2b0707} }
+  .btn.ghost{
+    background:transparent;color:var(--ink-soft);box-shadow:none;
+    border:2px solid var(--line);min-height:52px;padding:11px 22px;font-size:1rem;
+  }
+  .btn.ghost:hover{color:var(--ink);border-color:var(--ink-soft);background:transparent}
+  .btn.text{background:none;box-shadow:none;color:var(--ink-soft);min-height:48px;padding:10px 14px;font-size:.98rem;text-decoration:underline;text-underline-offset:3px}
+  .nav-row{display:flex;gap:12px;align-items:stretch;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+  .nav-row .spacer{flex:1}
+  .nav-row .btn{white-space:normal;line-height:1.25;text-align:center}
+  .nav-row .btn:last-child{flex:1 1 180px;min-width:0}
+  .nav-row .btn.ghost{flex:0 0 auto;align-self:center}
+  .chip:disabled, textarea:disabled{opacity:.6;cursor:not-allowed}
+
+  /* Instrucción de bloque: completa, una sola vez al abrir cada bloque */
+  .instruction{
+    position:relative;overflow:hidden;
+    background:var(--blue-soft);border:2px solid var(--blue);
+    border-radius:18px;padding:24px 22px 20px;margin:18px 0 14px;text-align:left;
+  }
+  .instruction::before{
+    content:"";position:absolute;inset:0 0 auto;height:7px;
+    background:linear-gradient(90deg,var(--blue) 0 72%,var(--red) 72% 100%);
+  }
+  .instruction .instruction-label{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--red);color:#fff;border-radius:99px;
+    padding:5px 14px;margin:0 0 13px;
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;
+    font-size:.92rem;line-height:1.3;letter-spacing:.01em;
+  }
+  @media (prefers-color-scheme: dark){ .instruction .instruction-label{color:#2b0707} }
+  .instruction p{
+    margin:0;font-family:"Plus Jakarta Sans",sans-serif;
+    font-weight:600;font-size:clamp(1.14rem,4.6vw,1.28rem);line-height:1.55;color:var(--ink);
+  }
+  .block-meta{
+    margin:0;text-align:left;color:var(--ink-soft);
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:500;font-size:.9rem;line-height:1.5;
+  }
+
+  /* Pregunta */
+  .q-reminder{
+    display:flex;align-items:flex-start;gap:10px;
+    width:fit-content;max-width:100%;
+    background:var(--blue-soft);border:2px solid var(--blue);border-radius:18px;
+    padding:10px 16px;margin:0 0 16px;text-align:left;
+    color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;
+    font-weight:700;font-size:1rem;line-height:1.4;
+  }
+  .q-reminder::before{
+    content:"";flex:0 0 auto;width:11px;height:11px;border-radius:50%;
+    background:var(--red);margin-top:.32em;
+  }
+  .q-text{font-weight:700;font-size:clamp(1.55rem,6vw,2.3rem);line-height:1.25;margin:0 0 26px;letter-spacing:-.01em;text-align:left;text-wrap:balance;min-height:2.5em}
+  .scale{
+    display:flex;gap:3px;padding:4px;
+    background:var(--card-soft);border:2px solid var(--line);border-radius:24px;
+    touch-action:pan-y;
+  }
+  .opt{
+    position:relative;flex:1 1 0;min-width:0;min-height:96px;
+    border:0;border-radius:13px;background:transparent;color:var(--ink-soft);
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:1.65rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+    padding:14px 2px 16px;
+    transition:background .22s ease,color .18s ease,transform .12s ease,box-shadow .18s ease;
+  }
+  .opt:first-child{border-radius:18px 13px 13px 18px}
+  .opt:last-child{border-radius:13px 18px 18px 13px}
+  .opt .tick{width:22px;height:6px;border-radius:99px;background:var(--line);transition:background .18s ease}
+  .opt:hover{background:var(--blue-soft);color:var(--blue-dark)}
+  .opt:active{transform:scale(.97)}
+  .opt.filled{background:var(--blue);color:#fff}
+  .opt.filled,.opt.selected{transition-delay:calc(var(--i,0)*30ms),calc(var(--i,0)*30ms),0s,calc(var(--i,0)*30ms)}
+  .opt.filled .tick{background:rgba(255,255,255,.55)}
+  @media (prefers-color-scheme: dark){
+    .opt.filled{color:#04172e}
+    .opt.filled .tick{background:rgba(4,23,46,.4)}
+  }
+  .opt.selected{background:var(--red);color:#fff;box-shadow:0 8px 18px rgba(198,40,40,.32)}
+  .opt.selected .tick{background:rgba(255,255,255,.75)}
+  @media (prefers-color-scheme: dark){
+    .opt.selected{color:#2b0707}
+    .opt.selected .tick{background:rgba(43,7,7,.45)}
+  }
+  .opt .check{
+    position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;
+    background:#fff;color:var(--red);display:none;place-items:center;
+  }
+  .opt.selected .check{display:grid;animation:check-pop .26s ease-out calc(var(--i,0)*30ms) both}
+  @keyframes check-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+  @media (prefers-color-scheme: dark){ .opt .check{background:#2b0707;color:var(--red)} }
+  .scale-ends{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;
+    font-family:"Plus Jakarta Sans",sans-serif;font-size:.92rem;font-weight:600;
+    color:var(--ink);margin-top:12px;line-height:1.4;
+  }
+  .scale-ends .end-l{text-align:left;justify-self:start;max-width:100%}
+  .scale-ends .end-r{text-align:right;justify-self:end;max-width:100%}
+  .hint{min-height:1.5em;margin:16px 0 0;color:var(--red);font-weight:700;text-align:left;line-height:1.45}
+  .hint:not(:empty){background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:12px 15px}
+  .hint:empty{margin:0;min-height:0}
+  .q-status{margin:14px 0 0;color:var(--ink-soft);font-size:.95rem;line-height:1.45;text-align:left}
+  .q-status strong{color:var(--ink)}
+  .nav-row.q-nav{margin-top:16px}
+
+  .notice{
+    display:flex;gap:11px;align-items:flex-start;text-align:left;
+    background:var(--blue-soft);border:2px solid var(--blue);
+    border-radius:16px;padding:14px 16px;line-height:1.5;margin:0 0 26px;color:var(--ink);
+  }
+  .notice svg{flex:0 0 auto;color:var(--red);margin-top:2px}
+  .notice p{margin:0}
+
+  /* Cierre / formularios */
+  .field{margin:0 0 26px;border:0;padding:0}
+  .field legend,.field > label{
+    font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:1.12rem;
+    margin:0 0 6px;padding:0;display:block;
+  }
+  .field .help{color:var(--ink-soft);margin:0 0 13px;line-height:1.5;font-size:.95rem}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{
+    min-height:52px;min-width:52px;line-height:1.25;text-align:center;padding:12px 19px;border-radius:99px;
+    border:2px solid var(--line);background:var(--card-soft);color:var(--ink);
+    font-weight:700;font-size:1rem;transition:border-color .12s ease,background .12s ease,transform .12s ease;
+  }
+  .chip:hover{border-color:var(--blue)}
+  .chip:active{transform:scale(.97)}
+  .chip[aria-checked="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  @media (prefers-color-scheme: dark){ .chip[aria-checked="true"]{color:#04172e} }
+  .field.invalid legend,.field.invalid > label{color:var(--red)}
+  textarea,input[type="text"]{
+    width:100%;font:inherit;color:var(--ink);
+    background:var(--card-soft);border:2px solid var(--line);border-radius:16px;
+    padding:15px 16px;line-height:1.5;
+  }
+  textarea{min-height:110px;resize:vertical}
+  input[type="text"]{min-height:58px;font-size:1.05rem}
+  textarea::placeholder,input::placeholder{color:var(--ink-soft);opacity:1}
+  .counter{text-align:right;color:var(--ink-soft);font-size:.85rem;margin-top:6px}
+
+  /* Gracias */
+  .thanks-badge{
+    width:76px;height:76px;border-radius:50%;margin:2px 0 18px;
+    background:var(--blue-soft);display:grid;place-items:center;color:var(--blue-dark);
+  }
+
+  .summary{display:grid;gap:10px;margin:22px 0;padding:0;list-style:none}
+  .summary li{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .summary .ok{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+  @media (prefers-color-scheme: dark){ .summary .ok{color:#04172e} }
+  .summary b{font-family:"Plus Jakarta Sans",sans-serif}
+  .summary span{color:var(--ink-soft);display:block;font-size:.92rem}
+  .summary .count{margin-left:auto;font-weight:800;font-family:"Plus Jakarta Sans",sans-serif;white-space:nowrap}
+
+  @media (min-width:700px){
+    body{padding-top:34px}
+    .stage{padding:44px 48px 40px}
+    .cover{grid-template-columns:1.05fr .95fr;align-items:center;column-gap:40px}
+    .cover-art{order:2;margin:0}
+    .opt{min-height:112px;font-size:1.85rem}
+    .btn.big{width:auto;min-width:320px}
+    .btn.big.full{width:100%}
+  }
+  @media (max-width:420px){
+    body{padding-left:8px;padding-right:8px}
+    .stage{padding:24px 15px 22px;border-radius:24px}
+    .route-bar{padding:11px 15px 13px}
+    .privacy,.instruction,.notice{padding:15px 15px}
+    .opt{min-height:92px;font-size:1.5rem;padding:12px 1px 14px}
+    .opt .tick{width:16px}
+    .scale-ends{font-size:.88rem;gap:6px 14px}
+    .nav-row{gap:10px}
+    .cierre-nav{flex-direction:column;align-items:stretch}
+    .cierre-nav .spacer{display:none}
+    .cierre-nav .btn:last-child{order:-1;width:100%;flex:0 0 auto}
+    .cierre-nav .btn.ghost{align-self:flex-start}
+    .btn.ghost{padding:11px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Avance discreto -->
+  <div class="route-bar" id="routeBar" hidden>
+    <div class="route-top">
+      <span id="routeWhere">En ruta contigo</span>
+      <span id="routePct" aria-live="polite">0 de 19</span>
+    </div>
+    <div class="track" role="progressbar" id="routeTrack" aria-label="Avance de la encuesta" aria-valuemin="0" aria-valuemax="19" aria-valuenow="0"><i id="routeFill"></i></div>
+  </div>
+
+  <main class="stage" id="stage" aria-live="off"></main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Conexión con el backend (Apps Script publicado como aplicación web).
+  // El TOKEN debe coincidir con el que valida el backend. Ojo: va visible en
+  // esta página, así que no es autenticación, solo un filtro básico; el backend
+  // debe validar rangos y largos, limitar abuso y restringir quién ve los Sheets.
+  // Para cuidar el anonimato, el backend no debe guardar hora exacta junto a las
+  // respuestas ni cruzarlas con el cumplimiento: hojas separadas, sin llave común.
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbxnkTuZaDKx6OXZGka35rzWGuYdeSxx8W8lACRuVFHn3z2KjYr7VXLDYVEeOu_FIh4S/exec";
+  const TOKEN = "en-ruta-contigo-2026";
+
+  var BLOCKS = [
+    {
+      title: "Tu momento en el trabajo",
+      short: "Tu momento",
+      reminder: "Comparando con tus primeros días",
+      instruction: "Compara tu situación actual con tus primeros días de incorporación a la empresa. Indica en qué nivel se encuentra ahora cada aspecto: 1 es el nivel más bajo y 6 es el nivel más alto.",
+      min: 1, max: 6,
+      lowLabel: "1 · Nivel más bajo",
+      highLabel: "6 · Nivel más alto",
+      items: [
+        "Mi motivación por el trabajo",
+        "Mi rendimiento",
+        "La calidad de mis condiciones de trabajo",
+        "Mi autoestima",
+        "La cordialidad en mi ambiente social de trabajo",
+        "Mi confianza en mi futuro profesional",
+        "Mi calidad de vida laboral",
+        "Mi seguimiento a normas y políticas",
+        "Mi satisfacción con el trabajo"
+      ]
+    },
+    {
+      title: "Tu energía en el trabajo",
+      short: "Tu energía",
+      reminder: "¿Con qué frecuencia te has sentido así?",
+      instruction: "Las siguientes afirmaciones se refieren a sentimientos en el trabajo. Indica con qué frecuencia te has sentido así: 0 es nunca y 6 es siempre.",
+      min: 0, max: 6,
+      lowLabel: "0 · Nunca",
+      highLabel: "6 · Siempre",
+      items: [
+        "En mi trabajo me siento lleno de energía",
+        "Estoy entusiasmado con mi trabajo",
+        "Estoy inmerso en mi trabajo"
+      ]
+    },
+    {
+      title: "Acompañamiento en tu trabajo",
+      short: "Acompañamiento",
+      reminder: "Tu coordinador/a directo/a · ¿con qué frecuencia?",
+      instruction: "Piensa en tu coordinador o coordinadora directo/a. Indica con qué frecuencia hace lo siguiente: 1 es raramente o nunca y 5 es muy frecuentemente, si no siempre.",
+      min: 1, max: 5,
+      lowLabel: "1 · Raramente o nunca",
+      highLabel: "5 · Muy frecuentemente, si no siempre",
+      items: [
+        "Comunica una visión clara y positiva del futuro",
+        "Trata al personal como individuos, apoya y anima su desarrollo",
+        "Da ánimo y reconocimiento al personal",
+        "Fomenta confianza, participación y cooperación entre los miembros del equipo",
+        "Anima a pensar los problemas de nuevas maneras y cuestionar supuestos",
+        "Es claro acerca de sus valores y practica lo que predica",
+        "Infunde orgullo y respeto en otros e inspira a ser muy competente"
+      ]
+    }
+  ];
+
+  var ZONAS = ["Yucatán","Quintana Roo","Campeche","Chiapas","Baja California Sur","Otra"];
+  var ANTIGUEDAD = ["Menos de 3 meses","3 a 12 meses","1 a 3 años","Más de 3 años"];
+  var TOTAL = 19;
+
+  // Secuencia de pantallas
+  var steps = [{type:"cover"}];
+  BLOCKS.forEach(function(block, bi){
+    steps.push({type:"intro", block:bi});
+    block.items.forEach(function(_, ii){
+      steps.push({type:"question", block:bi, item:ii});
+    });
+  });
+  steps.push({type:"cierre"});
+  steps.push({type:"gracias"});
+
+  // Índice global de cada reactivo (0..18)
+  var offsets = [0, 9, 12];
+  var answers = new Array(TOTAL).fill(null);
+  var cierre = { zona:null, antiguedad:null, comentario:"" };
+  // Acceso: el nombre solo registra la participación; nunca se une a las respuestas.
+  var acceso = { nombre:"" };
+  var enviando = false;
+  var respuestasEnviadas = false;
+  var cumplimientoEnviado = false;
+  var envioFallido = false;
+  var pos = 0;
+  var navDir = "fwd";
+  var firstRender = true;
+
+  var stage = document.getElementById("stage");
+  var routeBar = document.getElementById("routeBar");
+  var routeWhere = document.getElementById("routeWhere");
+  var routePct = document.getElementById("routePct");
+  var routeFill = document.getElementById("routeFill");
+  var routeTrack = document.getElementById("routeTrack");
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function answeredCount(){
+    return answers.filter(function(a){ return a !== null; }).length;
+  }
+  function blockAnswered(bi){
+    var n = 0;
+    for (var i = 0; i < BLOCKS[bi].items.length; i++){
+      if (answers[offsets[bi] + i] !== null) n++;
+    }
+    return n;
+  }
+
+  var ICON = {
+    clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>',
+    checkBig: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>',
+    arrow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>',
+    back: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>',
+    pin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    heart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9Z"/></svg>'
+  };
+
+  function coverArt(){
+    return '' +
+    '<svg viewBox="0 0 520 360" role="img" aria-label="Ilustración de un camino, un sol y una herramienta">' +
+      '<circle cx="428" cy="66" r="40" fill="#d32f2f"/>' +
+      '<circle cx="428" cy="66" r="56" fill="none" stroke="#d32f2f" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M0 252 Q120 196 240 232 T520 208 V360 H0 Z" fill="#c7def7"/>' +
+      '<path d="M0 292 Q150 244 300 278 T520 262 V360 H0 Z" fill="#8fb9e8"/>' +
+      '<path d="M58 356 C150 300 96 262 196 238 C286 216 300 268 392 238 C440 222 462 196 478 158" fill="none" stroke="#0b2f5b" stroke-width="34" stroke-linecap="round"/>' +
+      '<path d="M58 356 C150 300 96 262 196 238 C286 216 300 268 392 238 C440 222 462 196 478 158" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="16 18" stroke-linecap="round"/>' +
+      '<circle cx="110" cy="296" r="9" fill="#d32f2f" stroke="#fff" stroke-width="4"/>' +
+      '<circle cx="292" cy="246" r="9" fill="#d32f2f" stroke="#fff" stroke-width="4"/>' +
+      '<circle cx="430" cy="224" r="9" fill="#d32f2f" stroke="#fff" stroke-width="4"/>' +
+      '<path d="M478 158c0-26-34-26-34 0 0 18 17 34 17 34s17-16 17-34Z" fill="#c62828"/>' +
+      '<circle cx="461" cy="156" r="7" fill="#fff"/>' +
+      '<g transform="translate(46 44)">' +
+        '<circle cx="34" cy="34" r="33" fill="#dcebfb"/>' +
+        '<g transform="translate(11 11) scale(1.9)" fill="none" stroke="#0756a8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' +
+        '</g>' +
+      '</g>' +
+      '<circle cx="150" cy="86" r="7" fill="#c62828"/>' +
+      '<circle cx="196" cy="58" r="5" fill="#0756a8"/>' +
+      '<circle cx="332" cy="96" r="6" fill="#d32f2f"/>' +
+      '<path d="M96 150 q14-16 28 0 M128 138 q11-13 22 0" fill="none" stroke="#405b7a" stroke-width="3.5" stroke-linecap="round"/>' +
+    '</svg>';
+  }
+
+  function updateRoute(step){
+    if (step.type === "cover"){ routeBar.hidden = true; return; }
+    routeBar.hidden = false;
+    var done = answeredCount();
+    routeFill.style.width = Math.round(done / TOTAL * 100) + "%";
+    routeTrack.setAttribute("aria-valuenow", String(done));
+    routeWhere.textContent = "En ruta contigo";
+    var n = step.type === "question" ? offsets[step.block] + step.item + 1 : done;
+    routePct.textContent = n + " de " + TOTAL;
+  }
+
+  function navRow(backLabel, nextLabel, nextId){
+    return '<div class="nav-row">' +
+      '<button type="button" class="btn ghost" data-action="back">' + ICON.back + esc(backLabel) + '</button>' +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="btn" data-action="' + nextId + '">' + esc(nextLabel) + ICON.arrow + '</button>' +
+    '</div>';
+  }
+
+  function chipsHTML(name, options, value, label){
+    return '<div class="chips" role="radiogroup" aria-label="' + esc(label || name) + '">' +
+      options.map(function(opt, i){
+        var tab = (value === opt || (value === null && i === 0)) ? "0" : "-1";
+        return '<button type="button" class="chip"' + (respuestasEnviadas ? ' disabled' : '') + ' role="radio" tabindex="' + tab + '" aria-checked="' + (value === opt) + '" data-chip="' + esc(name) + '" data-value="' + esc(opt) + '">' + esc(opt) + '</button>';
+      }).join("") + '</div>';
+  }
+
+  function renderCover(){
+    // El nombre no se precarga ni se vuelve a mostrar: solo vive en memoria.
+    return '<div class="screen">' +
+      '<div class="cover">' +
+        '<div>' +
+          '<h1 tabindex="-1">En ruta <span class="accent">contigo</span></h1>' +
+          '<div class="privacy"><span class="lock-badge" aria-hidden="true">' + ICON.lock + '</span><div>' +
+            '<p><strong>Tu participación es anónima</strong></p>' +
+            '<p class="anon-note" id="anon-note">Tu nombre solo sirve para registrar que participaste. No se usa ni se guarda junto con tus respuestas; al entrar, sale de pantalla.</p>' +
+          '</div></div>' +
+          '<div class="field access" id="f-nombre">' +
+            '<label for="nombre">Nombre completo</label>' +
+            '<input type="text" id="nombre" autocomplete="name" aria-required="true" aria-describedby="anon-note" placeholder="Tu nombre completo">' +
+            '<p class="hint" id="hint" role="alert"></p>' +
+          '</div>' +
+          '<button type="button" class="btn big" data-action="entrar">Entrar a la encuesta ' + ICON.arrow + '</button>' +
+        '</div>' +
+        '<div class="cover-art">' + coverArt() + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderIntro(bi){
+    var block = BLOCKS[bi];
+    return '<div class="screen">' +
+      '<h2 tabindex="-1">' + esc(block.title) + '</h2>' +
+      '<div class="instruction"><p class="instruction-label">Instrucciones</p><p>' + esc(block.instruction) + '</p></div>' +
+      '<p class="block-meta">' + block.items.length + ' preguntas · Escala del ' + block.min + ' al ' + block.max + ' · Toca un tramo de la barra para marcar tu respuesta y luego pulsa Continuar</p>' +
+      navRow("Atrás", bi === 0 ? "Empezar" : "Continuar", "next") +
+    '</div>';
+  }
+
+  function renderQuestion(bi, ii){
+    var block = BLOCKS[bi];
+    var gi = offsets[bi] + ii;
+    var opts = "";
+    for (var v = block.min; v <= block.max; v++){
+      var cls = "opt" + (answers[gi] !== null && v <= answers[gi] ? " filled" : "") + (answers[gi] === v ? " selected" : "");
+      var tab = (answers[gi] === v || (answers[gi] === null && v === block.min)) ? "0" : "-1";
+      opts += '<button type="button" class="' + cls + '" role="radio" tabindex="' + tab + '" aria-checked="' + (answers[gi] === v) + '"' +
+        ' aria-label="Nivel ' + v + ' de ' + block.max + (v === block.min ? ", " + block.lowLabel.split("· ")[1] : (v === block.max ? ", " + block.highLabel.split("· ")[1] : "")) + '"' +
+        ' data-value="' + v + '" style="--i:' + (v - block.min) + '">' +
+        '<span class="check">' + ICON.check + '</span>' + v +
+        '<span class="tick" aria-hidden="true"></span></button>';
+    }
+    var marked = answers[gi] !== null;
+    var status = marked
+      ? 'Marcaste el nivel <strong>' + answers[gi] + '</strong>. Puedes cambiarlo o continuar cuando estés seguro/a.'
+      : 'Marca un nivel para continuar. Podrás cambiarlo antes de seguir.';
+    return '<div class="screen">' +
+      '<p class="q-reminder" id="q-reminder">' + esc(block.reminder) + '</p>' +
+      '<h2 class="q-text" id="q-text" tabindex="-1" aria-describedby="q-reminder">' + esc(block.items[ii]) + '</h2>' +
+      '<div class="scale" role="radiogroup" aria-labelledby="q-text" aria-describedby="q-reminder scale-ends">' + opts + '</div>' +
+      '<div class="scale-ends" id="scale-ends"><span class="end-l">← ' + esc(block.lowLabel) + '</span><span class="end-r">' + esc(block.highLabel) + ' →</span></div>' +
+      '<p class="q-status" id="q-status" aria-live="polite">' + status + '</p>' +
+      '<p class="hint" id="hint" role="alert"></p>' +
+      '<div class="nav-row q-nav">' +
+        '<button type="button" class="btn ghost" data-action="back">' + ICON.back + 'Atrás</button>' +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="btn" data-action="continue" aria-describedby="q-status"' + (marked ? '' : ' disabled') + '>Continuar' + ICON.arrow + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderCierre(){
+    return '<div class="screen">' +
+      '<h2 tabindex="-1">Ya casi llegas</h2>' +
+      '<div class="notice">' + ICON.lock + '<p><strong>Tu participación es anónima.</strong> Dos datos generales para agrupar resultados; tu nombre no va con estas respuestas.</p></div>' +
+      '<fieldset class="field" id="f-zona"><legend>Zona donde trabajas principalmente</legend>' +
+        chipsHTML("zona", ZONAS, cierre.zona, "Zona donde trabajas principalmente") + '</fieldset>' +
+      '<fieldset class="field" id="f-antiguedad"><legend>Antigüedad en la empresa</legend>' +
+        chipsHTML("antiguedad", ANTIGUEDAD, cierre.antiguedad, "Antigüedad en la empresa") + '</fieldset>' +
+      '<div class="field"><label for="comentario">¿Algo que quieras agregar? <span style="color:var(--ink-soft);font-weight:400">(opcional)</span></label>' +
+        '<p class="help">Sin nombres, por favor, para cuidar tu anonimato.</p>' +
+        '<textarea id="comentario" maxlength="500"' + (respuestasEnviadas ? ' disabled' : '') + ' placeholder="Escribe aquí lo que quieras compartir…">' + esc(cierre.comentario) + '</textarea>' +
+        '<div class="counter"><span id="counter">' + cierre.comentario.length + '</span> / 500</div></div>' +
+      '<p class="hint" id="hint" role="alert"></p>' +
+      '<div class="nav-row cierre-nav">' +
+        '<button type="button" class="btn ghost" data-action="back">' + ICON.back + 'Atrás</button>' +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="btn" data-action="enviar">' + (envioFallido ? 'Reintentar envío ' : 'Enviar respuestas anónimas ') + ICON.arrow + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderGracias(){
+    return '<div class="screen">' +
+      '<div class="thanks-badge">' + ICON.checkBig + '</div>' +
+      '<h2 tabindex="-1">¡Gracias por tu ruta!</h2>' +
+      '<p class="lede">Tu envío anónimo quedó confirmado. Gracias por tu participación.</p>' +
+      '<ul class="summary">' +
+        BLOCKS.map(function(block, bi){
+          return '<li><span class="ok">' + ICON.check + '</span><div><b>' + esc(block.short) + '</b><span>Completado</span></div><span class="count">' + blockAnswered(bi) + '/' + block.items.length + '</span></li>';
+        }).join("") +
+      '</ul>' +
+    '</div>';
+  }
+
+  function render(){
+    var step = steps[pos];
+    updateRoute(step);
+    var html;
+    if (step.type === "cover") html = renderCover();
+    else if (step.type === "intro") html = renderIntro(step.block);
+    else if (step.type === "question") html = renderQuestion(step.block, step.item);
+    else if (step.type === "cierre") html = renderCierre();
+    else html = renderGracias();
+    html = html.replace('<div class="screen">', '<div class="screen dir-' + navDir + '">');
+    stage.innerHTML = html;
+    window.scrollTo({top:0, behavior:"auto"});
+    if (!firstRender){
+      var h = stage.querySelector("h1,h2");
+      if (h) h.focus({preventScroll:true});
+    }
+    firstRender = false;
+  }
+
+  function goNext(){
+    if (pos < steps.length - 1){ navDir = "fwd"; pos++; render(); }
+  }
+  function goBack(){
+    if (pos > 0){ navDir = "back"; pos--; render(); }
+  }
+  function setHint(msg){
+    var hint = document.getElementById("hint");
+    if (hint) hint.textContent = msg;
+  }
+
+  function paintScale(scale, value){
+    scale.querySelectorAll(".opt").forEach(function(o){
+      var v = parseInt(o.getAttribute("data-value"), 10);
+      o.classList.toggle("filled", value !== null && v <= value);
+      o.classList.toggle("selected", v === value);
+      o.setAttribute("aria-checked", String(v === value));
+      o.setAttribute("tabindex", (v === value || (value === null && v === parseInt(scale.querySelector(".opt").getAttribute("data-value"), 10))) ? "0" : "-1");
+    });
+  }
+  function syncContinue(value){
+    var btn = stage.querySelector('[data-action="continue"]');
+    var status = document.getElementById("q-status");
+    if (status) status.innerHTML = 'Marcaste el nivel <strong>' + value + '</strong>. Puedes cambiarlo o continuar cuando estés seguro/a.';
+    if (btn && btn.disabled){
+      btn.disabled = false;
+      btn.classList.remove("ready");
+      void btn.offsetWidth;
+      btn.classList.add("ready");
+    }
+  }
+  function commitOpt(opt){
+    var step = steps[pos];
+    if (step.type !== "question" || respuestasEnviadas) return;
+    var gi = offsets[step.block] + step.item;
+    answers[gi] = parseInt(opt.getAttribute("data-value"), 10);
+    paintScale(opt.parentElement, answers[gi]);
+    setHint("");
+    updateRoute(step);
+    syncContinue(answers[gi]);
+  }
+  var dragOpt = null;
+  var suppressClickUntil = 0;
+  function optFromPoint(x, y){
+    var el = document.elementFromPoint(x, y);
+    return el && el.closest ? el.closest(".opt") : null;
+  }
+  stage.addEventListener("pointerdown", function(e){
+    if (steps[pos].type !== "question" || respuestasEnviadas) return;
+    var opt = e.target.closest ? e.target.closest(".opt") : null;
+    if (!opt) return;
+    dragOpt = opt;
+    paintScale(opt.parentElement, parseInt(opt.getAttribute("data-value"), 10));
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!dragOpt) return;
+    var opt = optFromPoint(e.clientX, e.clientY);
+    if (opt && opt.parentElement === dragOpt.parentElement && opt !== dragOpt){
+      dragOpt = opt;
+      paintScale(opt.parentElement, parseInt(opt.getAttribute("data-value"), 10));
+    }
+  });
+  window.addEventListener("pointerup", function(){
+    if (!dragOpt) return;
+    var opt = dragOpt;
+    dragOpt = null;
+    suppressClickUntil = Date.now() + 500;
+    commitOpt(opt);
+  });
+  window.addEventListener("pointercancel", function(){
+    if (!dragOpt) return;
+    var step = steps[pos];
+    var gi = offsets[step.block] + step.item;
+    paintScale(dragOpt.parentElement, answers[gi]);
+    dragOpt = null;
+  });
+  stage.addEventListener("keydown", function(e){
+    if (e.target.id === "nombre" && e.key === "Enter"){
+      e.preventDefault();
+      var entrarBtn = stage.querySelector('[data-action="entrar"]');
+      if (entrarBtn) entrarBtn.click();
+      return;
+    }
+    var opt = e.target.closest ? e.target.closest(".opt, .chip") : null;
+    if (!opt) return;
+    var sel = opt.classList.contains("chip") ? ".chip" : ".opt";
+    var opts = Array.prototype.slice.call(opt.parentElement.querySelectorAll(sel));
+    var i = opts.indexOf(opt);
+    var target = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") target = opts[Math.min(i + 1, opts.length - 1)];
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") target = opts[Math.max(i - 1, 0)];
+    else if (e.key === "Home") target = opts[0];
+    else if (e.key === "End") target = opts[opts.length - 1];
+    if (target){
+      e.preventDefault();
+      opts.forEach(function(o){ o.setAttribute("tabindex", o === target ? "0" : "-1"); });
+      target.focus();
+      if (target.classList.contains("opt")) commitOpt(target);
+      else target.click();
+    }
+  });
+
+  function postJSON(payload){
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 30000) : null;
+    function done(){ if (timer) clearTimeout(timer); }
+    // Content-Type text/plain evita el preflight CORS que Apps Script no responde;
+    // el cuerpo sigue siendo JSON y el backend lo lee de e.postData.contents.
+    return fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+      return res.text().then(function(text){
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) { data = null; }
+        if (!res.ok || !data || data.ok !== true) throw new Error("Respuesta no válida del servidor");
+        return data;
+      });
+    }).then(function(data){ done(); return data; }, function(err){ done(); throw err; });
+  }
+
+  function setEnviando(on){
+    enviando = on;
+    stage.setAttribute("aria-busy", String(on));
+    stage.querySelectorAll("button, textarea").forEach(function(el){ el.disabled = on; });
+    if (!on && respuestasEnviadas){
+      // Las respuestas ya salieron: quedan bloqueadas para no duplicarlas ni
+      // desincronizarlas si solo falta registrar el cumplimiento.
+      stage.querySelectorAll(".chip, textarea").forEach(function(el){ el.disabled = true; });
+    }
+    var btn = stage.querySelector('[data-action="enviar"]');
+    if (btn){
+      btn.innerHTML = on ? "Enviando…"
+        : (envioFallido ? "Reintentar envío " + ICON.arrow
+                        : "Enviar respuestas anónimas " + ICON.arrow);
+    }
+  }
+
+  function enviar(){
+    if (enviando) return;
+    setHint("");
+    setEnviando(true);
+    var cadena = Promise.resolve();
+    if (!respuestasEnviadas){
+      cadena = cadena.then(function(){
+        return postJSON({
+          token: TOKEN,
+          tipo: "respuestas",
+          respuestas: answers.slice(),
+          zona: cierre.zona,
+          antiguedad: cierre.antiguedad,
+          comentario: cierre.comentario.trim()
+        });
+      }).then(function(){ respuestasEnviadas = true; });
+    }
+    if (!cumplimientoEnviado){
+      cadena = cadena.then(function(){
+        return postJSON({
+          token: TOKEN,
+          tipo: "cumplimiento",
+          nombre: acceso.nombre,
+          zona: cierre.zona
+        });
+      }).then(function(){ cumplimientoEnviado = true; });
+    }
+    cadena.then(function(){
+      envioFallido = false;
+      setEnviando(false);
+      acceso.nombre = ""; // ya quedó registrado; el nombre sale de memoria
+      goNext();
+    }).catch(function(){
+      envioFallido = true;
+      setEnviando(false);
+      setHint(respuestasEnviadas
+        ? "Tus respuestas anónimas sí se enviaron, pero no se pudo registrar tu participación. Pulsa «Reintentar envío»: no se duplicarán tus respuestas, que ya quedaron enviadas y no se pueden cambiar."
+        : "No se pudo enviar. Revisa tu conexión y pulsa «Reintentar envío». Tus respuestas siguen aquí, no se perdió nada.");
+      var btn = stage.querySelector('[data-action="enviar"]');
+      if (btn) btn.focus();
+    });
+  }
+
+  stage.addEventListener("click", function(e){
+    var opt = e.target.closest(".opt");
+    var chip = e.target.closest(".chip");
+    var btn = e.target.closest("[data-action]");
+    var step = steps[pos];
+
+    if (opt && step.type === "question"){
+      if (Date.now() < suppressClickUntil) return;
+      commitOpt(opt);
+      return;
+    }
+
+    if (chip){
+      if (enviando || respuestasEnviadas) return;
+      var name = chip.getAttribute("data-chip");
+      var value = chip.getAttribute("data-value");
+      if (name === "zona") cierre.zona = value;
+      if (name === "antiguedad") cierre.antiguedad = value;
+      chip.parentElement.querySelectorAll(".chip").forEach(function(c){
+        c.setAttribute("aria-checked", String(c === chip));
+        c.setAttribute("tabindex", c === chip ? "0" : "-1");
+      });
+      var field = chip.closest(".field");
+      if (field) field.classList.remove("invalid");
+      setHint("");
+      return;
+    }
+
+    if (!btn) return;
+    var action = btn.getAttribute("data-action");
+
+    if (action === "entrar"){
+      var nombreInput = document.getElementById("nombre");
+      var escrito = nombreInput.value.trim();
+      if (escrito) acceso.nombre = escrito;
+      var fn = document.getElementById("f-nombre");
+      if (!acceso.nombre){
+        fn.classList.add("invalid");
+        nombreInput.setAttribute("aria-invalid", "true");
+        setHint("Escribe tu nombre completo para entrar.");
+        nombreInput.focus();
+      } else {
+        fn.classList.remove("invalid");
+        nombreInput.removeAttribute("aria-invalid");
+        // El nombre se conserva solo en memoria: no se muestra tras entrar ni
+        // se une a las respuestas. Al final se manda aparte, como cumplimiento,
+        // en un POST separado y sin ninguna llave compartida con las respuestas.
+        goNext();
+      }
+    }
+    else if (action === "next") goNext();
+    else if (action === "back") goBack();
+    else if (action === "continue"){
+      var gi2 = offsets[step.block] + step.item;
+      if (answers[gi2] !== null) goNext();
+    }
+    else if (action === "enviar"){
+      var missing = [];
+      var fz = document.getElementById("f-zona");
+      var fa = document.getElementById("f-antiguedad");
+      if (!cierre.zona){ missing.push("tu zona"); fz.classList.add("invalid"); } else fz.classList.remove("invalid");
+      if (!cierre.antiguedad){ missing.push("tu antigüedad"); fa.classList.add("invalid"); } else fa.classList.remove("invalid");
+      if (missing.length){
+        setHint("Falta elegir " + missing.join(" y ") + " para enviar.");
+        (cierre.zona ? fa : fz).scrollIntoView({behavior:"smooth", block:"center"});
+      } else if (answers.some(function(a){ return a === null; })){
+        setHint("Faltan preguntas por responder. Vuelve atrás para completarlas antes de enviar.");
+      } else {
+        enviar();
+      }
+    }
+  });
+
+  stage.addEventListener("input", function(e){
+    if (e.target.id === "comentario"){
+      cierre.comentario = e.target.value;
+      var counter = document.getElementById("counter");
+      if (counter) counter.textContent = String(e.target.value.length);
+    }
+    if (e.target.id === "nombre"){
+      acceso.nombre = e.target.value;
+      var fn = document.getElementById("f-nombre");
+      if (fn) fn.classList.remove("invalid");
+      setHint("");
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
